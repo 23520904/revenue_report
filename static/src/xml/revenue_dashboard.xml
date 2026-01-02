@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="revenue_report.RevenueDashboard">
+        <div class="o_action_manager" style="overflow: auto; height: 100%; background-color: #f9f9f9; padding: 20px;">
+            
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 bg-white p-3 shadow-sm rounded">
+                <h3 class="m-0 text-primary">📊 Dashboard Doanh Thu</h3>
+                
+                <div class="d-flex align-items-center gap-3">
+                    <div class="btn-group">
+                        <button class="btn btn-outline-secondary" t-att-class="{active: state.period === 'last_7_days'}" t-on-click="() => this.setPeriod('last_7_days')">7 Ngày</button>
+                        <button class="btn btn-outline-secondary" t-att-class="{active: state.period === 'this_month'}" t-on-click="() => this.setPeriod('this_month')">Tháng Này</button>
+                        <button class="btn btn-outline-secondary" t-att-class="{active: state.period === 'this_quarter'}" t-on-click="() => this.setPeriod('this_quarter')">Quý Này</button>
+                        <button class="btn btn-outline-secondary" t-att-class="{active: state.period === 'this_year'}" t-on-click="() => this.setPeriod('this_year')">Năm Nay</button>
+                        <button class="btn btn-outline-secondary" t-att-class="{active: state.period === 'custom'}" t-on-click="() => this.setPeriod('custom')">Tùy Chọn</button>
+                    </div>
+
+                    <div t-if="state.period === 'custom'" class="d-flex align-items-center gap-2 bg-light p-1 rounded border">
+                        <input type="date" class="form-control form-control-sm border-0" 
+                               name="date_start" 
+                               t-model="state.date_start" 
+                               t-on-change="onDateChange"/>
+                        <span class="text-muted">-</span>
+                        <input type="date" class="form-control form-control-sm border-0" 
+                               name="date_end" 
+                               t-model="state.date_end" 
+                               t-on-change="onDateChange"/>
+                    </div>
+                </div>
+
+                <div class="badge bg-primary fs-6">
+                    <i class="fa fa-calendar me-1"/>
+                    <span t-esc="state.period_info"/>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 border-start border-4 border-primary p-3" t-on-click="viewOrders" style="cursor:pointer">
+                        <div class="text-muted text-uppercase small fw-bold">Tổng Doanh Thu</div>
+                        <h2 class="mb-0 text-primary">
+                            <t t-esc="state.kpi.total_revenue" t-options='{"widget": "monetary", "currency_id": 1}'/>
+                        </h2>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 border-start border-4 border-success p-3">
+                        <div class="text-muted text-uppercase small fw-bold">Số Đơn Hàng</div>
+                        <h2 class="mb-0 text-success"><t t-esc="state.kpi.order_count"/></h2>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 border-start border-4 border-info p-3">
+                        <div class="text-muted text-uppercase small fw-bold">Trung Bình Đơn</div>
+                        <h2 class="mb-0 text-info">
+                            <t t-esc="state.kpi.avg_order_value" t-options='{"widget": "monetary", "display_currency": true}'/>
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8 mb-4">
+                    <div class="card shadow-sm border-0 p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title text-muted m-0">Xu hướng doanh thu</h5>
+                            <small class="text-info fst-italic"><i class="fa fa-info-circle"/> Click vào điểm để xem chi tiết</small>
+                        </div>
+                        <div style="position: relative; height: 400px; width: 100%;">
+                            <canvas t-ref="chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card shadow-sm border-0 p-3 mb-3">
+                        <h5 class="card-title text-muted mb-3">Top 5 Sản phẩm</h5>
+                        <ul class="list-group list-group-flush">
+                            <t t-foreach="state.top_products" t-as="prod" t-key="prod_index">
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <div class="d-flex flex-column" style="max-width: 70%;">
+                                        <span t-esc="prod.name" class="text-truncate fw-bold"/>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">
+                                        <t t-esc="prod.revenue" t-options='{"widget": "float", "precision": 0}'/>
+                                    </span>
+                                </li>
+                            </t>
+                            <li t-if="state.top_products.length === 0" class="list-group-item text-center text-muted fst-italic">
+                                Không có dữ liệu
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="card shadow-sm border-0 p-3">
+                        <h5 class="card-title text-muted mb-3">Top 5 Khách hàng</h5>
+                        <ul class="list-group list-group-flush">
+                            <t t-foreach="state.top_customers" t-as="cust" t-key="cust_index">
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <span t-esc="cust.name" class="text-truncate" style="max-width: 60%;"/>
+                                    <span class="badge bg-success rounded-pill">
+                                        <t t-esc="cust.revenue" t-options='{"widget": "float", "precision": 0}'/>
+                                    </span>
+                                </li>
+                            </t>
+                            <li t-if="state.top_customers.length === 0" class="list-group-item text-center text-muted fst-italic">
+                                Không có dữ liệu
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
