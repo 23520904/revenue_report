@@ -177,8 +177,13 @@ export class RevenueDashboard extends Component {
       type: "ir.actions.act_window",
       name: "Đơn hàng trong kỳ",
       res_model: "sale.order",
-      view_mode: "list,form",
+
+      views: [
+        [false, "list"],
+        [false, "form"],
+      ],
       domain: [["state", "in", ["sale", "done"]]],
+      target: "current",
     });
   }
 }

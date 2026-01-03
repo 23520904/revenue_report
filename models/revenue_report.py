@@ -59,9 +59,9 @@ class RetailRevenueReport(models.Model):
         elif period == 'this_month':
             start_dt = today.replace(day=1)
             end_dt = (start_dt + relativedelta(months=1)) - timedelta(days=1)
-        elif period == 'last_month':
-            end_dt = today.replace(day=1) - timedelta(days=1)
-            start_dt = end_dt.replace(day=1)
+        # elif period == 'last_month':
+        #     end_dt = today.replace(day=1) - timedelta(days=1)
+        #     start_dt = end_dt.replace(day=1)
         elif period == 'this_quarter':
             quarter_start_month = 3 * ((today.month - 1) // 3) + 1
             start_dt = today.replace(month=quarter_start_month, day=1)

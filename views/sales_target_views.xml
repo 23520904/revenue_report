@@ -12,7 +12,7 @@
                 <field name="target_amount" widget="monetary" sum="Tổng mục tiêu"/>
                 <field name="current_amount" widget="monetary" sum="Tổng đạt được"/>
                 <field name="progress" widget="progressbar" string="% Hoàn thành"/>
-                <field name="state" widget="badge" decoration-success="state == 'confirm'" decoration-muted="state == 'closed'"/>
+                <field name="state" widget="badge" decoration-success="state == 'open'" decoration-muted="state == 'closed'"/>
             </list>
         </field>
     </record>
@@ -23,9 +23,31 @@
         <field name="arch" type="xml">
             <form string="Chi tiết KPI">
                 <header>
-                    <button name="action_view_orders" type="object" string="Xem đơn hàng" class="btn-primary" icon="fa-list-alt"/>
-                    <field name="state" widget="statusbar" clickable="1"/>
+                    <button name="action_confirm" 
+                            string="Xác nhận" 
+                            type="object" 
+                            class="oe_highlight" 
+                            invisible="state != 'draft'"/> 
+                    
+                    <button name="action_close" 
+                            string="Chốt KPI" 
+                            type="object" 
+                            class="btn-primary" 
+                            invisible="state != 'open'"/>
+
+                    <button name="action_reset" 
+                            string="Làm lại" 
+                            type="object" 
+                            invisible="state != 'closed'"
+                            groups="base.group_system"/> <button name="action_view_orders" 
+                            type="object" 
+                            string="Xem đơn hàng" 
+                            class="btn-secondary" 
+                            icon="fa-list-alt"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,open,closed"/>
                 </header>
+                
                 <sheet>
                     <div class="oe_title">
                         <label for="name" string="Tên KPI"/>
@@ -33,13 +55,13 @@
                     </div>
                     <group>
                         <group>
-                            <field name="user_id"/>
+                            <field name="user_id" readonly="state == 'closed'"/>
                             <field name="team_id"/>
                             <field name="date_start"/>
                             <field name="date_end"/>
                         </group>
                         <group>
-                            <field name="target_amount" widget="monetary"/>
+                            <field name="target_amount" widget="monetary" readonly="state == 'closed'"/>
                             <field name="current_amount" widget="monetary" class="fw-bold text-success"/>
                             <field name="progress" widget="percentpie"/>
                         </group>
@@ -50,10 +72,8 @@
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids"/>
-                    <field name="message_ids"/>
-                </div>
+                
+                <chatter/>
             </form>
         </field>
     </record>
@@ -76,20 +96,6 @@
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_retail_sales_target_search"/>
         <field name="context">{}</field>
-    </record>
-
-    <record id="action_retail_sales_target_list_link" model="ir.actions.act_window.view">
-        <field name="sequence" eval="1"/>
-        <field name="view_mode">list</field>
-        <field name="view_id" ref="view_retail_sales_target_list"/>
-        <field name="act_window_id" ref="action_retail_sales_target"/>
-    </record>
-
-    <record id="action_retail_sales_target_form_link" model="ir.actions.act_window.view">
-        <field name="sequence" eval="2"/>
-        <field name="view_mode">form</field>
-        <field name="view_id" ref="view_retail_sales_target_form"/>
-        <field name="act_window_id" ref="action_retail_sales_target"/>
     </record>
 
     <menuitem id="menu_retail_kpi"

@@ -3,7 +3,7 @@
     'name': "Retail Revenue Report",
     'summary': "Báo cáo doanh thu và KPI bán lẻ",
     'description': """
-        Module báo cáo doanh thu Odoo 19:
+        Module báo cáo doanh thu:
         - Dashboard Real-time (OWL)
         - Phân tích Pivot/Graph
         - Quản lý KPI nhân viên

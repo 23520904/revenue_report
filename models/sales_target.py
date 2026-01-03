@@ -20,12 +20,26 @@ class RetailSalesTarget(models.Model):
     progress = fields.Float(string="Tiến độ (%)", compute="_compute_progress", store=True)
     state = fields.Selection([
         ('draft', 'Nháp'),
-        ('confirm', 'Đang chạy'),
+        ('open', 'Đang chạy'),
         ('closed', 'Đã chốt')
-    ], string="Trạng thái", default='confirm')
+    ], string="Trạng thái", default='draft', tracking=True)
 
     currency_id = fields.Many2one('res.currency', default=lambda self: self.env.company.currency_id)
     note = fields.Text(string="Ghi chú")
+
+
+    def action_confirm(self):
+        for rec in self:
+            rec.state = 'open'
+
+    def action_close(self):
+        for rec in self:
+            rec.state = 'closed'
+
+    def action_reset(self):
+        for rec in self:
+            rec.state = 'draft'
+
 
     @api.depends('user_id', 'date_start', 'date_end', 'target_amount')
     def _compute_progress(self):
